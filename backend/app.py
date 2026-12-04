@@ -34,6 +34,7 @@ def scan():
         }), 400
 
     results = []
+    collected_profiles = {}
 
     for profile_url in profile_urls:
         validation = validate_profile_url(profile_url)
@@ -48,7 +49,14 @@ def scan():
             })
             continue
 
-        results.append(collect_profile(validation))
+        normalized_url = validation["profile_url"]
+
+        # Collect each valid URL only once.
+        # Keep a result for every URL submitted by the user.
+        if normalized_url not in collected_profiles:
+            collected_profiles[normalized_url] = collect_profile(validation)
+
+        results.append(collected_profiles[normalized_url])
 
     successful_scans = sum(
         result["status"] == "success"
@@ -73,4 +81,4 @@ def scan():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
