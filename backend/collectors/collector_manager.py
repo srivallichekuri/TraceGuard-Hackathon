@@ -9,6 +9,7 @@ def collect_profile(validation):
     if platform != "github":
         return {
             "platform": platform,
+            "identifier": identifier,
             "profile_url": profile_url,
             "status": "unavailable",
             "data": {},
@@ -33,6 +34,7 @@ def collect_profile(validation):
 
     return {
         "platform": "github",
+        "identifier": identifier,
         "profile_url": profile_url,
         "status": result["status"],
         "data": result["data"],

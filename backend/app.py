@@ -1,23 +1,20 @@
-from flask import Flask, jsonify, request
-from flask_cors import CORS
+import os
+
+from flask import Flask, jsonify, request, send_from_directory
 
 from backend.collectors.url_validator import validate_profile_url
 from backend.collectors.collector_manager import collect_profile
-from backend.analyzers.analysis_pipeline import run_analysis_pipeline
-from backend.response_formatter import format_scan_response
+from backend.analysis import analyze
+from backend.demo_data import DEMO_RESULTS
 
 
 app = Flask(__name__)
+FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
 
-CORS(app, resources={
-    r"/api/*": {
-        "origins": [
-            "http://localhost:5173",
-            "http://127.0.0.1:5173"
-        ]
-    }
-})
 
+@app.get("/")
+def index():
+    return send_from_directory(FRONTEND, "index.html")
 
 
 @app.get("/api/health")
@@ -38,6 +35,16 @@ def scan():
             "error": "Request body must be valid JSON"
         }), 400
 
+    if body.get("demo"):
+        analysis = analyze(DEMO_RESULTS)
+        return jsonify({
+            "success": True, "demo": True,
+            "scan_summary": {"total_profiles": len(DEMO_RESULTS),
+                             "successful_scans": sum(r["status"] == "success" for r in DEMO_RESULTS),
+                             "failed_scans": sum(r["status"] != "success" for r in DEMO_RESULTS)},
+            "profile_results": DEMO_RESULTS, **analysis
+        }), 200
+
     profile_urls = body.get("profile_urls")
 
     if not isinstance(profile_urls, list) or not profile_urls:
@@ -47,7 +54,6 @@ def scan():
         }), 400
 
     results = []
-    collected_profiles = {}
 
     for profile_url in profile_urls:
         validation = validate_profile_url(profile_url)
@@ -62,27 +68,24 @@ def scan():
             })
             continue
 
-        normalized_url = validation["profile_url"]
+        results.append(collect_profile(validation))
 
-        # Collect each valid URL only once.
-        # Keep a result for every URL submitted by the user.
-        if normalized_url not in collected_profiles:
-            collected_profiles[normalized_url] = collect_profile(validation)
+    successful_scans = sum(
+        result["status"] == "success"
+        for result in results
+    )
 
-            # Ensure every collector result has a profile URL.
-            collected_profiles[normalized_url]["profile_url"] = normalized_url
-
-        results.append(collected_profiles[normalized_url])
-
-    # Run normalization, exposure detection, correlation,
-    # risk scoring, classification, and AI analysis.
-    analysis_response = run_analysis_pipeline(results)
-
-    # Convert the analysis response to the frontend API contract.
-    formatted_response = format_scan_response(analysis_response)
-
-    return jsonify(formatted_response), 200
+    return jsonify({
+        "success": True,
+        "scan_summary": {
+            "total_profiles": len(profile_urls),
+            "successful_scans": successful_scans,
+            "failed_scans": len(results) - successful_scans
+        },
+        "profile_results": results,
+        **analyze(results)
+    }), 200
 
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    app.run(debug=True)

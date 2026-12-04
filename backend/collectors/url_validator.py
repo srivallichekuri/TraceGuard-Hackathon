@@ -1,184 +1,140 @@
-import ipaddress
-import socket
 from urllib.parse import urlparse
+import ipaddress
+import re
 
 
-SUPPORTED_PLATFORMS = {
+SUPPORTED_HOSTS = {
     "github.com": "github",
     "linkedin.com": "linkedin",
+    "www.linkedin.com": "linkedin",
     "instagram.com": "instagram",
+    "www.instagram.com": "instagram",
     "reddit.com": "reddit",
-    "x.com": "twitter",
-    "twitter.com": "twitter",
+    "www.reddit.com": "reddit",
+    "x.com": "x",
+    "www.x.com": "x",
+    "twitter.com": "x",
+    "www.twitter.com": "x",
 }
-
-METADATA_HOSTS = {
-    "metadata.google.internal",
-    "metadata",
-    "169.254.169.254",
-}
-
-
-def _is_supported_host(hostname, domain):
-    return hostname == domain or hostname.endswith("." + domain)
-
-
-def _is_public_hostname(hostname, port):
-    """Return True only when DNS resolves exclusively to public IPs."""
-    try:
-        addresses = socket.getaddrinfo(
-            hostname,
-            port,
-            type=socket.SOCK_STREAM,
-        )
-
-        resolved_ips = {
-            ipaddress.ip_address(address[4][0])
-            for address in addresses
-        }
-
-        return bool(resolved_ips) and all(
-            ip.is_global for ip in resolved_ips
-        )
-
-    except (socket.gaierror, OSError, ValueError):
-        return False
-
-
-def _get_platform(hostname):
-    for domain, platform in SUPPORTED_PLATFORMS.items():
-        if _is_supported_host(hostname, domain):
-            return platform
-
-    return "personal_website"
-
-
-def _get_identifier(platform, path):
-    """Extract the profile identifier from a supported profile URL."""
-    parts = [part for part in path.split("/") if part]
-
-    if platform == "github" and parts:
-        return parts[0]
-
-    if platform == "linkedin" and len(parts) >= 2:
-        if parts[0].lower() in {"in", "company"}:
-            return parts[1]
-
-    if platform == "instagram" and parts:
-        return parts[0]
-
-    if platform == "reddit" and len(parts) >= 2:
-        if parts[0].lower() in {"user", "u"}:
-            return parts[1]
-
-    if platform == "twitter" and parts:
-        return parts[0]
-
-    return None
-
-
-def _result(
-    valid,
-    profile_url=None,
-    platform="unknown",
-    identifier=None,
-    error=None,
-):
-    return {
-        "valid": valid,
-        "profile_url": profile_url,
-        "platform": platform,
-        "identifier": identifier,
-        "error": error,
-    }
 
 
 def validate_profile_url(profile_url):
-    """Validate a profile URL and return the dictionary expected by app.py."""
     if not isinstance(profile_url, str) or not profile_url.strip():
-        return _result(False, error="URL is required")
+        return {
+            "valid": False,
+            "error": "A profile URL is required",
+        }
 
-    original_url = profile_url.strip()
+    url = profile_url.strip()
 
     try:
-        parsed = urlparse(original_url)
-        scheme = parsed.scheme.lower()
-        hostname = parsed.hostname
-        port = parsed.port
+        parsed = urlparse(url)
+        hostname = (parsed.hostname or "").lower()
     except ValueError:
-        return _result(False, error="Invalid URL")
+        return {
+            "valid": False,
+            "error": "Malformed URL",
+        }
 
-    if scheme not in {"http", "https"}:
-        return _result(
-            False,
-            error="Only HTTP and HTTPS URLs are supported",
-        )
+    if parsed.scheme not in ("http", "https"):
+        return {
+            "valid": False,
+            "error": "Only HTTP and HTTPS URLs are supported",
+        }
 
-    if not hostname:
-        return _result(False, error="URL must include a hostname")
+    if not hostname or not parsed.netloc:
+        return {
+            "valid": False,
+            "error": "Malformed URL",
+        }
 
     if parsed.username or parsed.password:
-        return _result(
-            False,
-            error="URLs containing username or password are not allowed",
-        )
+        return {
+            "valid": False,
+            "error": "URLs containing credentials are not allowed",
+        }
 
-    hostname = hostname.lower().rstrip(".")
-
-    if port is not None and not (1 <= port <= 65535):
-        return _result(False, error="Invalid port")
-
-    if hostname in METADATA_HOSTS:
-        return _result(
-            False,
-            error="Metadata hostnames are not allowed",
-        )
-
-    # Reject literal IP addresses that are not globally routable.
     try:
-        ip_address = ipaddress.ip_address(hostname)
+        port = parsed.port
     except ValueError:
-        ip_address = None
+        return {
+            "valid": False,
+            "error": "Invalid port",
+        }
 
-    if ip_address is not None:
-        if not ip_address.is_global:
-            return _result(
-                False,
-                error="Private or non-public IP addresses are not allowed",
-            )
+    if port not in (None, 80, 443):
+        return {
+            "valid": False,
+            "error": "Non-standard ports are not allowed",
+        }
+
+    # Reject localhost and local-only hostnames.
+    if hostname == "localhost" or hostname.endswith(".localhost"):
+        return {
+            "valid": False,
+            "error": "Localhost URLs are not allowed",
+        }
+
+    if hostname.endswith(".local"):
+        return {
+            "valid": False,
+            "error": "Local network URLs are not allowed",
+        }
+
+    # Reject private, loopback, link-local, and other non-public IPs.
+    try:
+        ip = ipaddress.ip_address(hostname)
+        if not ip.is_global:
+            return {
+                "valid": False,
+                "error": "Private or non-public IP addresses are not allowed",
+            }
+    except ValueError:
+        pass
+
+    if hostname in ("169.254.169.254", "metadata.google.internal"):
+        return {
+            "valid": False,
+            "error": "Cloud metadata URLs are not allowed",
+        }
+
+    platform = "personal_website"
+
+    for supported_host, platform_name in SUPPORTED_HOSTS.items():
+        if hostname == supported_host or hostname.endswith("." + supported_host):
+            platform = platform_name
+            break
+
+    # Extract a profile identifier for supported social platforms.
+    path_parts = [part for part in parsed.path.split("/") if part]
+
+    if platform == "github":
+        identifier = path_parts[0] if path_parts else None
+        if identifier and not re.fullmatch(r"[A-Za-z0-9-]{1,39}", identifier):
+            return {
+                "valid": False,
+                "error": "Invalid GitHub username format",
+            }
+
+    elif platform == "linkedin":
+        identifier = path_parts[1] if len(path_parts) >= 2 and path_parts[0] == "in" else None
+
+    elif platform == "instagram":
+        identifier = path_parts[0] if path_parts else None
+
+    elif platform == "reddit":
+        identifier = path_parts[1] if len(path_parts) >= 2 and path_parts[0] == "user" else None
+
+    elif platform == "x":
+        identifier = path_parts[0] if path_parts else None
+
     else:
-        # Reject hostnames resolving to private or non-public IP addresses.
-        effective_port = port or (443 if scheme == "https" else 80)
+        identifier = None
 
-        if not _is_public_hostname(hostname, effective_port):
-            return _result(
-                False,
-                error="Could not safely resolve hostname to a public IP address",
-            )
-
-    platform = _get_platform(hostname)
-    identifier = _get_identifier(platform, parsed.path)
-
-    # Normalize scheme and hostname; remove trailing path slashes,
-    # query parameters, and fragments from the profile URL.
-    normalized_path = parsed.path.rstrip("/")
-    normalized_url = f"{scheme}://{hostname}"
-
-    if port is not None:
-        default_port = 443 if scheme == "https" else 80
-        if port != default_port:
-            normalized_url += f":{port}"
-
-    normalized_url += normalized_path
-
-    return _result(
-        True,
-        profile_url=normalized_url,
-        platform=platform,
-        identifier=identifier,
-    )
-
-
-# Compatibility for code that may still import the older function name.
-def validate_github_url(profile_url):
-    return validate_profile_url(profile_url)
+    return {
+        "valid": True,
+        "platform": platform,
+        "identifier": identifier,
+        "profile_url": url,
+        "error": None,
+    }

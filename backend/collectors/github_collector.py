@@ -1,45 +1,6 @@
-import json
 import requests
 
 API_BASE = "https://api.github.com"
-MAX_RESPONSE_BYTES = 2 * 1024 * 1024  # 2 MB
-
-
-def get_github_json(url, headers, params=None):
-    with requests.get(
-        url,
-        headers=headers,
-        params=params,
-        timeout=10,
-        allow_redirects=False,
-        stream=True
-    ) as response:
-
-        # Never follow redirects to another destination.
-        if 300 <= response.status_code < 400:
-            raise requests.RequestException("GitHub API redirect blocked")
-
-        # Let the caller handle expected 403 and 404 responses.
-        if response.status_code in (403, 404):
-            return response.status_code, None
-
-        response.raise_for_status()
-
-        # Reject oversized responses based on the declared size.
-        content_length = response.headers.get("Content-Length")
-        if content_length and int(content_length) > MAX_RESPONSE_BYTES:
-            raise requests.RequestException("GitHub API response exceeded size limit")
-
-        # Also enforce the limit while reading, in case no size was declared.
-        content = bytearray()
-
-        for chunk in response.iter_content(chunk_size=8192):
-            content.extend(chunk)
-
-            if len(content) > MAX_RESPONSE_BYTES:
-                raise requests.RequestException("GitHub API response exceeded size limit")
-
-        return response.status_code, json.loads(content)
 
 
 def collect_github_profile(username, profile_url):
@@ -49,30 +10,29 @@ def collect_github_profile(username, profile_url):
     }
 
     try:
-        profile_status, profile = get_github_json(
+        profile_response = requests.get(
             f"{API_BASE}/users/{username}",
-            headers
+            headers=headers,
+            timeout=10
         )
 
-        if profile_status == 404:
-            return {
-                "status": "error",
-                "data": {},
-                "errors": ["GitHub user not found"]
-            }
+        if profile_response.status_code == 404:
+            return {"status": "error", "data": {}, "errors": ["GitHub user not found"]}
 
-        if profile_status == 403:
-            return {
-                "status": "error",
-                "data": {},
-                "errors": ["GitHub API rate limit or access restriction"]
-            }
+        if profile_response.status_code == 403:
+            return {"status": "error", "data": {}, "errors": ["GitHub API rate limit or access restriction"]}
 
-        _, repos = get_github_json(
+        profile_response.raise_for_status()
+        profile = profile_response.json()
+
+        repos_response = requests.get(
             f"{API_BASE}/users/{username}/repos",
-            headers,
-            params={"per_page": 100, "sort": "updated"}
+            headers=headers,
+            params={"per_page": 100, "sort": "updated"},
+            timeout=10
         )
+        repos_response.raise_for_status()
+        repos = repos_response.json()
 
         data = {
             "username": profile.get("login"),
@@ -81,6 +41,11 @@ def collect_github_profile(username, profile_url):
             "location": profile.get("location"),
             "public_email": profile.get("email"),
             "website": profile.get("blog"),
+            "company": profile.get("company"),
+            "twitter_username": profile.get("twitter_username"),
+            "created_at": profile.get("created_at"),
+            "hireable": profile.get("hireable"),
+            "commit_emails": collect_commit_emails(username, headers),
             "followers": profile.get("followers"),
             "following": profile.get("following"),
             "public_repos": profile.get("public_repos"),
@@ -100,9 +65,36 @@ def collect_github_profile(username, profile_url):
 
         return {"status": "success", "data": data, "errors": []}
 
-    except (requests.RequestException, ValueError) as error:
-        return {
-            "status": "error",
-            "data": {},
-            "errors": [str(error)]
-        }
+    except requests.RequestException as error:
+        return {"status": "error", "data": {}, "errors": [str(error)]}
+
+
+NOREPLY = ("noreply.github.com", "users.noreply")
+
+
+def collect_commit_emails(username, headers):
+    """Emails hidden in public push events (git author metadata).
+
+    Many users hide their profile email but git still embeds the real one in
+    every commit. Best-effort: never fails the scan.
+    """
+    found = {}
+    try:
+        r = requests.get(
+            f"{API_BASE}/users/{username}/events/public",
+            headers=headers, params={"per_page": 100}, timeout=10,
+        )
+        if r.status_code != 200:
+            return []
+        for event in r.json():
+            if event.get("type") != "PushEvent":
+                continue
+            repo = (event.get("repo") or {}).get("name")
+            for commit in (event.get("payload") or {}).get("commits", []):
+                author = commit.get("author") or {}
+                email = (author.get("email") or "").lower()
+                if email and not any(n in email for n in NOREPLY):
+                    found.setdefault(email, {"email": email, "name": author.get("name"), "repo": repo})
+    except (requests.RequestException, ValueError):
+        return []
+    return list(found.values())

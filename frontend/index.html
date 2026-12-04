@@ -1,13 +1,136 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceGuard</title>
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--line:#223049;--tx:#e6ebf5;--mu:#8a98b3;--ac:#4f8cff;
+--critical:#ff4d5e;--high:#ff9a3d;--medium:#f2c94c;--low:#4ecb8f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 60px}
+h1{margin:0;font-size:26px}h1 span{color:var(--ac)}
+.sub{color:var(--mu);margin:4px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+textarea{width:100%;background:#0d1320;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;min-height:74px}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin-right:8px;margin-top:10px}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)}
+.grid{display:grid;grid-template-columns:260px 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.gauge{text-align:center}
+.gauge svg{width:200px;height:200px}
+.lvl{font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;text-transform:uppercase;color:#10151f}
+.critical{background:var(--critical)}.high{background:var(--high)}.medium{background:var(--medium)}.low{background:var(--low)}
+.f{border-top:1px solid var(--line);padding:12px 0}.f:first-child{border:0;padding-top:0}
+.f b{margin-left:8px}.ev{font-family:ui-monospace,monospace;font-size:13px;color:#b7c5e2;background:#0d1320;padding:2px 7px;border-radius:5px}
+.mu{color:var(--mu);font-size:13px}
+.fix{color:var(--low);font-size:13px}
+.sc{border-left:3px solid var(--high);padding:2px 0 2px 12px;margin-bottom:14px}
+.ba{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.big{font-size:38px;font-weight:800}
+.hidden{display:none}
+.err{color:var(--critical)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Trace<span>Guard</span></h1>
+  <p class="sub">See what an attacker sees. Paste your public profiles, get your exposure score, the attacks it enables, and a fix list.</p>
+
+  <div class="card">
+    <h2>Profiles to scan</h2>
+    <textarea id="urls" placeholder="One URL per line, e.g. https://github.com/yourname"></textarea>
+    <button id="scan">Scan my footprint</button>
+    <button id="demo" class="ghost">Run demo (offline)</button>
+    <span id="status" class="mu"></span>
+  </div>
+
+  <div id="out" class="hidden">
+    <div class="grid">
+      <div class="card gauge">
+        <h2>Exposure score</h2>
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#223049" stroke-width="12"/>
+          <circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#4f8cff" stroke-width="12" stroke-linecap="round"
+            stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1.2s ease"/>
+          <text id="num" x="60" y="68" text-anchor="middle" fill="#e6ebf5" font-size="30" font-weight="800">0</text>
+        </svg>
+        <div id="lvl" class="lvl"></div>
+        <div class="mu" id="sum"></div>
+      </div>
+      <div class="card">
+        <h2>What-if: apply the top 3 fixes</h2>
+        <div class="ba"><div><div class="mu">Now</div><div class="big" id="b4">0</div></div>
+          <div class="big" style="color:var(--mu)">&rarr;</div>
+          <div><div class="mu">After top 3 fixes</div><div class="big" id="aft" style="color:var(--low)">0</div></div></div>
+        <h2 style="margin-top:18px">Identity graph</h2>
+        <svg id="graph" viewBox="0 0 600 260" style="width:100%"></svg>
+      </div>
+    </div>
+
+    <div class="card"><h2>Findings</h2><div id="finds"></div></div>
+    <div class="card"><h2>How an attacker would use this</h2><div id="scen"></div></div>
+    <div class="card"><h2>Fix checklist (highest impact first)</h2><div id="recs"></div></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL = {critical:'#ff4d5e',high:'#ff9a3d',medium:'#f2c94c',low:'#4ecb8f'};
+
+async function run(payload){
+  $('status').textContent = 'Scanning…'; $('status').className='mu';
+  try{
+    const r = await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const j = await r.json();
+    if(!j.success) throw new Error(j.error||'Scan failed');
+    render(j); $('status').textContent='';
+  }catch(e){ $('status').textContent=e.message; $('status').className='err'; }
+}
+$('scan').onclick = () => run({profile_urls: $('urls').value.split('\n').map(s=>s.trim()).filter(Boolean)});
+$('demo').onclick = () => run({demo:true});
+
+function render(j){
+  $('out').classList.remove('hidden');
+  const c = {low:'#4ecb8f',moderate:'#f2c94c',high:'#ff9a3d',critical:'#ff4d5e'}[j.risk_level];
+  const arc = $('arc'); arc.style.stroke = c;
+  requestAnimationFrame(()=>arc.style.strokeDashoffset = 314*(1-j.exposure_score/100));
+  $('num').textContent = j.exposure_score; $('lvl').textContent = j.risk_level+' risk'; $('lvl').style.color=c;
+  $('sum').textContent = `${j.findings.length} findings across ${j.scan_summary.total_profiles} profile(s)`;
+  $('b4').textContent = j.exposure_score; $('aft').textContent = j.score_after_top3_fixes;
+
+  const errs = j.profile_results.filter(r=>r.status==='error').map(r=>`<div class="err">${esc(r.profile_url)}: ${esc(r.errors.join(', '))}</div>`).join('');
+  $('finds').innerHTML = errs + (j.findings.map(f=>`<div class="f"><span class="pill ${f.severity}">${f.severity}</span><b>${esc(f.title)}</b>
+    <div style="margin:6px 0"><span class="ev">${esc(f.evidence)}</span></div>
+    <div class="mu">${esc(f.why_it_matters)}</div><div class="fix">Fix: ${esc(f.fix)}</div></div>`).join('') || '<div class="mu">No exposures found. Nice.</div>');
+  $('scen').innerHTML = j.attack_scenarios.map(s=>`<div class="sc"><b>${esc(s.title)}</b> <span class="pill ${s.likelihood}">${s.likelihood}</span>
+    <div class="mu">${esc(s.narrative)}</div></div>`).join('') || '<div class="mu">No realistic attack paths identified.</div>';
+  $('recs').innerHTML = j.recommendations.map(r=>`<label class="chk"><input type="checkbox"><span>${esc(r.action)}
+    <span class="mu"> (−${r.score_reduction} pts)</span></span></label>`).join('');
+  graph(j);
+}
+
+function graph(j){
+  const svg=$('graph'), cx=300, cy=130, nodes=[], links=[];
+  const plats=[...new Set(j.profile_results.map(r=>r.platform))];
+  plats.forEach(p=>nodes.push({id:p,label:p,kind:'plat'}));
+  j.findings.filter(f=>f.platform==='github').forEach(f=>nodes.push({id:f.id,label:f.id.replace(/_/g,' '),kind:'data',sev:f.severity,parent:'github'}));
+  const ring=(list,r,off)=>list.forEach((n,i)=>{const a=off+i/list.length*Math.PI*2;n.x=cx+Math.cos(a)*r*1.9;n.y=cy+Math.sin(a)*r;});
+  const P=nodes.filter(n=>n.kind==='plat'), D=nodes.filter(n=>n.kind==='data');
+  ring(P,55,-1.2); ring(D,112,-1.4);
+  let s=`<circle cx="${cx}" cy="${cy}" r="22" fill="#4f8cff"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">YOU</text>`;
+  let L='';
+  P.forEach(p=>L+=`<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#2c3d5c" stroke-width="2"/>`);
+  D.forEach(d=>{const p=P.find(x=>x.id===d.parent)||{x:cx,y:cy};L+=`<line x1="${p.x}" y1="${p.y}" x2="${d.x}" y2="${d.y}" stroke="${COL[d.sev]}" stroke-opacity=".5"/>`});
+  j.correlations.filter(c=>c.type==='username_reuse').forEach(()=>{if(P.length>1)L+=`<line x1="${P[0].x}" y1="${P[0].y}" x2="${P[1].x}" y2="${P[1].y}" stroke="#ff4d5e" stroke-dasharray="4 3"/>`});
+  P.forEach(p=>s+=`<circle cx="${p.x}" cy="${p.y}" r="16" fill="#1c2a44" stroke="#4f8cff"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="9" fill="#e6ebf5">${esc(p.label)}</text>`);
+  D.forEach(d=>s+=`<circle cx="${d.x}" cy="${d.y}" r="6" fill="${COL[d.sev]}"/><text x="${d.x}" y="${d.y+(d.y<cy?-10:18)}" text-anchor="middle" font-size="9" fill="#8a98b3">${esc(d.label)}</text>`);
+  svg.innerHTML=L+s;
+}
+</script>
+</body>
 </html>
