@@ -22,7 +22,30 @@ PATTERNS = {
 }
 
 
+# Recursively extract text from dictionaries and lists.
+def extract_searchable_text(value):
+
+    if isinstance(value, dict):
+        return " ".join(
+            extract_searchable_text(item)
+            for item in value.values()
+        )
+
+    elif isinstance(value, (list, tuple)):
+        return " ".join(
+            extract_searchable_text(item)
+            for item in value
+        )
+
+    elif isinstance(value, (str, int, float)):
+        return str(value)
+
+    return ""
+
+
+# Redact sensitive evidence before displaying or sharing findings.
 def redact(value, pattern_type):
+
     if pattern_type == "email":
         name, _, domain = value.partition("@")
         return f"{name[:2]}****@{domain}"
@@ -37,21 +60,21 @@ def redact(value, pattern_type):
     return "[REDACTED]"
 
 
+# Detect and deduplicate exposures across platforms.
 def analyze_exposures(profile_results):
+
     findings = {}
 
     for profile in profile_results:
+
         platform = profile.get("platform", "unknown")
         data = profile.get("data", {})
 
         if not isinstance(data, dict):
             continue
 
-        searchable_text = " ".join(
-            str(value)
-            for value in data.values()
-            if isinstance(value, (str, int, float))
-        )
+        # Search both top-level and nested information.
+        searchable_text = extract_searchable_text(data)
 
         for pattern_type, config in PATTERNS.items():
 
@@ -67,6 +90,7 @@ def analyze_exposures(profile_results):
                 unique_key = (pattern_type, match.casefold())
 
                 if unique_key not in findings:
+
                     findings[unique_key] = {
                         "title": config["title"],
                         "category": config["category"],
