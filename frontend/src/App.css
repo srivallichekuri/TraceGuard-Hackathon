@@ -1058,5 +1058,325 @@
   }
 }
 
+/* Additional Report Sections */
+
+.report-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+
+.report-section-heading h3 {
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.report-section-heading svg {
+  flex-shrink: 0;
+}
+
+.report-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.report-item-card {
+  padding: 22px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.report-item-card h4 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.report-item-description {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* Cross-Platform Correlations */
+
+.correlation-platforms {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.correlation-platforms:empty {
+  display: none;
+}
+
+.correlation-node-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.correlation-node {
+  min-width: 110px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--accent);
+}
+
+.correlation-node span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.correlation-arrow {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.correlation-confidence {
+  margin-top: 18px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Potential Attack Scenarios */
+
+.scenario-heading {
+  color: var(--severity-high);
+}
+
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.scenario-card {
+  border-top: 3px solid var(--severity-high);
+}
+
+.scenario-number {
+  color: var(--severity-high);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+}
+
+.scenario-mitigation {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid rgba(34, 211, 238, 0.15);
+  background: rgba(34, 211, 238, 0.04);
+  border-radius: 8px;
+}
+
+.scenario-mitigation ul {
+  padding-left: 20px;
+  margin: 12px 0 0;
+}
+
+.scenario-mitigation li {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 7px;
+}
+
+/* Security Recommendations */
+
+.security-heading {
+  color: var(--success);
+}
+
+.security-recommendation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.security-recommendation-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.recommendation-number {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.15);
+  color: var(--success);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.security-recommendation-card p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive Report Sections */
+
+@media (max-width: 800px) {
+  .scenario-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .report-item-card {
+    padding: 16px;
+  }
+
+  .correlation-platforms,
+  .correlation-node-group {
+    gap: 10px;
+  }
+
+  .correlation-node {
+    min-width: 85px;
+    padding: 12px;
+  }
+
+  .security-recommendation-card {
+    padding: 12px;
+    gap: 12px;
+  }
+}
+
+/* Live Investigation */
+
+.live-scan-label {
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 15px 0;
+}
+
+.live-scan-message {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 25px;
+}
+
+.indeterminate-progress {
+  width: 35%;
+  height: 100%;
+  border-radius: 10px;
+  background: var(--accent);
+  animation: live-progress 1.5s ease-in-out infinite;
+}
+
+@keyframes live-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.spinning {
+  animation: live-spin 1s linear infinite;
+}
+
+@keyframes live-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Investigation Error Screen */
+
+.investigation-error-card {
+  max-width: 650px;
+  margin: 50px auto;
+  padding: 40px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  text-align: center;
+}
+
+.investigation-error-icon {
+  width: 85px;
+  height: 85px;
+  margin: 0 auto 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: var(--danger);
+  border-radius: 50%;
+}
+
+.investigation-error-card h2 {
+  font-size: 25px;
+  margin-bottom: 15px;
+}
+
+.investigation-error-card p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 25px;
+  overflow-wrap: anywhere;
+}
+
+.investigation-error-card .new-scan-btn {
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .investigation-error-card {
+    padding: 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indeterminate-progress,
+  .spinning {
+    animation: none;
+  }
+}
+
 
 

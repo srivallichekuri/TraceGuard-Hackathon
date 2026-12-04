@@ -1,6 +1,10 @@
 
 import { useEffect, useState } from 'react'
-import { ScanSearch, CheckCircle2, LoaderCircle } from 'lucide-react'
+import {
+  ScanSearch,
+  CheckCircle2,
+  LoaderCircle,
+} from 'lucide-react'
 
 const stages = [
   'Preparing investigation',
@@ -10,23 +14,68 @@ const stages = [
   'Preparing sample report',
 ]
 
-function ScanProgress({ onComplete }) {
+function ScanProgress({ onComplete, isDemo = true }) {
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress(previous => Math.min(previous + 2, 100))
+    if (!isDemo) return
+
+    const interval = setInterval(() => {
+      setProgress((previous) =>
+        Math.min(previous + 2, 100)
+      )
     }, 80)
 
-    return () => clearInterval(timer)
-  }, [])
+    return () => clearInterval(interval)
+  }, [isDemo])
 
   useEffect(() => {
-    if (progress === 100) {
-      const timer = setTimeout(onComplete, 500)
-      return () => clearTimeout(timer)
-    }
-  }, [progress, onComplete])
+    if (!isDemo || progress !== 100) return
+
+    const timeout = setTimeout(() => {
+      onComplete?.()
+    }, 500)
+
+    return () => clearTimeout(timeout)
+  }, [progress, onComplete, isDemo])
+
+  if (!isDemo) {
+    return (
+      <section className="scan-progress-card">
+
+        <div className="scan-animation">
+          <LoaderCircle
+            size={42}
+            className="spinning"
+          />
+        </div>
+
+        <h2>Analysing your digital footprint</h2>
+
+        <div className="live-scan-label">
+          LIVE INVESTIGATION
+        </div>
+
+        <p className="scan-description">
+          Waiting for the backend to complete
+          the investigation. This may take a moment.
+        </p>
+
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-label="Investigation in progress"
+        >
+          <div className="indeterminate-progress" />
+        </div>
+
+        <p className="live-scan-message">
+          Please keep this page open.
+        </p>
+
+      </section>
+    )
+  }
 
   const currentStage = Math.min(
     Math.floor(progress / 20),
@@ -42,26 +91,26 @@ function ScanProgress({ onComplete }) {
 
       <h2>Preparing your sample report</h2>
 
-      <p className="scan-demo-label">
+      <div className="scan-demo-label">
         DEMO MODE — SIMULATED INVESTIGATION
-      </p>
+      </div>
 
       <p className="scan-description">
         No actual profiles are being investigated.
       </p>
 
       <div className="progress-heading">
-        <span>Simulation progress</span>
+        <span>Simulated progress</span>
         <strong>{progress}%</strong>
       </div>
 
       <div
         className="progress-track"
         role="progressbar"
-        aria-valuenow={progress}
+        aria-label="Simulated scan progress"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label="Simulation progress"
+        aria-valuenow={progress}
       >
         <div
           className="progress-fill"
@@ -81,13 +130,20 @@ function ScanProgress({ onComplete }) {
             <div
               key={stage}
               className={`scan-stage ${
-                completed ? 'completed' : active ? 'active' : ''
+                completed
+                  ? 'completed'
+                  : active
+                    ? 'active'
+                    : ''
               }`}
             >
               {completed ? (
                 <CheckCircle2 size={20} />
               ) : active ? (
-                <LoaderCircle size={20} className="spinning" />
+                <LoaderCircle
+                  size={20}
+                  className="spinning"
+                />
               ) : (
                 <span className="pending-circle" />
               )}

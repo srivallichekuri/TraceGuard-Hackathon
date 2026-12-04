@@ -10,6 +10,9 @@ import SummaryCards from '../components/SummaryCards'
 import SeverityChart from '../components/SeverityChart'
 import PlatformStatus from '../components/PlatformStatus'
 import FindingsList from '../components/FindingsList'
+import Correlations from '../components/Correlations'
+import AttackScenarios from '../components/AttackScenarios'
+import Recommendations from '../components/Recommendations'
 
 function Dashboard({ report, onNewScan, isDemo }) {
   const findings = Array.isArray(report.findings)
@@ -18,6 +21,20 @@ function Dashboard({ report, onNewScan, isDemo }) {
 
   const profiles = Array.isArray(report.profile_results)
     ? report.profile_results
+    : []
+
+  const correlations = Array.isArray(report.correlations)
+    ? report.correlations
+    : []
+
+  const scenarios = Array.isArray(report.attack_scenarios)
+    ? report.attack_scenarios
+    : []
+
+  const recommendations = Array.isArray(
+    report.recommendations
+  )
+    ? report.recommendations
     : []
 
   const failedScans =
@@ -56,7 +73,6 @@ function Dashboard({ report, onNewScan, isDemo }) {
       )}
 
       <div className="dashboard-overview">
-
         <RiskGauge
           score={report.exposure_score}
           riskLevel={report.risk_level}
@@ -66,7 +82,6 @@ function Dashboard({ report, onNewScan, isDemo }) {
           summary={report.scan_summary}
           findingsCount={findings.length}
         />
-
       </div>
 
       {failedScans > 0 && (
@@ -75,7 +90,6 @@ function Dashboard({ report, onNewScan, isDemo }) {
 
           <div>
             <strong>Partial Investigation</strong>
-
             <p>
               {failedScans} profile(s) could not be
               scanned successfully. Available findings
@@ -86,14 +100,19 @@ function Dashboard({ report, onNewScan, isDemo }) {
       )}
 
       <div className="dashboard-analysis-grid">
-
         <SeverityChart findings={findings} />
-
         <PlatformStatus profiles={profiles} />
-
       </div>
 
       <FindingsList findings={findings} />
+
+      <Correlations correlations={correlations} />
+
+      <AttackScenarios scenarios={scenarios} />
+
+      <Recommendations
+        recommendations={recommendations}
+      />
 
     </div>
   )
