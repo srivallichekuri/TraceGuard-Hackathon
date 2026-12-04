@@ -1,10 +1,23 @@
 from flask import Flask, jsonify, request
+from flask_cors import CORS
 
 from backend.collectors.url_validator import validate_profile_url
 from backend.collectors.collector_manager import collect_profile
+from backend.analyzers.analysis_pipeline import run_analysis_pipeline
+from backend.response_formatter import format_scan_response
 
 
 app = Flask(__name__)
+
+CORS(app, resources={
+    r"/api/*": {
+        "origins": [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173"
+        ]
+    }
+})
+
 
 
 @app.get("/api/health")
@@ -56,28 +69,19 @@ def scan():
         if normalized_url not in collected_profiles:
             collected_profiles[normalized_url] = collect_profile(validation)
 
+            # Ensure every collector result has a profile URL.
+            collected_profiles[normalized_url]["profile_url"] = normalized_url
+
         results.append(collected_profiles[normalized_url])
 
-    successful_scans = sum(
-        result["status"] == "success"
-        for result in results
-    )
+    # Run normalization, exposure detection, correlation,
+    # risk scoring, classification, and AI analysis.
+    analysis_response = run_analysis_pipeline(results)
 
-    return jsonify({
-        "success": True,
-        "scan_summary": {
-            "total_profiles": len(profile_urls),
-            "successful_scans": successful_scans,
-            "failed_scans": len(results) - successful_scans
-        },
-        "profile_results": results,
-        "exposure_score": None,
-        "risk_level": "pending_analysis",
-        "findings": [],
-        "correlations": [],
-        "attack_scenarios": [],
-        "recommendations": []
-    }), 200
+    # Convert the analysis response to the frontend API contract.
+    formatted_response = format_scan_response(analysis_response)
+
+    return jsonify(formatted_response), 200
 
 
 if __name__ == "__main__":
