@@ -1,0 +1,599 @@
+/* =========================================
+   TRACEGUARD
+   CYBER FORENSICS COMMAND CENTER
+   ========================================= */
+
+/* DASHBOARD THEME */
+
+.app:has(.dashboard) {
+  --bg-primary: #030711;
+  --bg-secondary: #050c18;
+  --bg-card: #091522;
+  --bg-input: #060e1a;
+  --border: #19364a;
+  --accent: #00d9ff;
+  --text-primary: #edf6ff;
+  --text-secondary: #a0b5c9;
+  --text-muted: #7890a8;
+
+  background:
+    radial-gradient(
+      ellipse at 75% 10%,
+      rgba(0, 116, 180, 0.12),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 10% 40%,
+      rgba(0, 180, 220, 0.05),
+      transparent 40%
+    ),
+    linear-gradient(
+      145deg,
+      #030711,
+      #06101d 50%,
+      #030711
+    );
+}
+
+.app:has(.dashboard) .main-content {
+  max-width: 1600px;
+  padding: 32px 40px 60px;
+}
+
+.dashboard {
+  position: relative;
+  isolation: isolate;
+  gap: 24px;
+}
+
+
+/* =========================================
+   ANIMATED CIRCUIT BORDERS
+   ========================================= */
+
+.dashboard::before {
+  content: '';
+  position: absolute;
+  inset: -20px -24px;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 47px,
+      rgba(0, 217, 255, 0.09) 48px,
+      transparent 49px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 31px,
+      rgba(0, 217, 255, 0.08) 32px,
+      transparent 33px
+    );
+
+  mask-image: linear-gradient(
+    90deg,
+    black,
+    transparent 6%,
+    transparent 94%,
+    black
+  );
+
+  animation: cyber-circuit-pulse 6s ease-in-out infinite;
+}
+
+.dashboard::after {
+  content: '';
+  position: absolute;
+  inset: -20px -24px;
+  z-index: -1;
+  pointer-events: none;
+
+  border-left: 1px solid rgba(0, 217, 255, 0.2);
+  border-right: 1px solid rgba(0, 217, 255, 0.2);
+
+  background:
+    linear-gradient(#00d9ff, #00d9ff)
+      top left / 35px 2px no-repeat,
+    linear-gradient(#00d9ff, #00d9ff)
+      top left / 2px 35px no-repeat,
+    linear-gradient(#00d9ff, #00d9ff)
+      top right / 35px 2px no-repeat,
+    linear-gradient(#00d9ff, #00d9ff)
+      top right / 2px 35px no-repeat;
+}
+
+@keyframes cyber-circuit-pulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+}
+
+
+/* =========================================
+   PREMIUM NAVBAR
+   ========================================= */
+
+.app:has(.dashboard) .navbar {
+  background: linear-gradient(
+    90deg,
+    #040a14,
+    #081827,
+    #040a14
+  );
+
+  border-bottom: 1px solid rgba(0, 217, 255, 0.25);
+
+  box-shadow:
+    0 4px 25px rgba(0, 180, 255, 0.05);
+}
+
+.app:has(.dashboard) .navbar-inner {
+  max-width: 1600px;
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+.app:has(.dashboard) .brand-icon {
+  border-color: rgba(0, 217, 255, 0.6);
+
+  box-shadow:
+    0 0 18px rgba(0, 217, 255, 0.18),
+    inset 0 0 12px rgba(0, 217, 255, 0.08);
+}
+
+.app:has(.dashboard) .brand-name {
+  font-size: 28px;
+  letter-spacing: 0.5px;
+}
+
+.app:has(.dashboard) .brand-name span {
+  text-shadow:
+    0 0 15px rgba(0, 217, 255, 0.5);
+}
+
+.app:has(.dashboard) .brand-subtitle {
+  color: #7ba9c4;
+}
+
+
+/* =========================================
+   PREMIUM GLASS PANELS
+   ========================================= */
+
+.dashboard .dashboard-card {
+  background: linear-gradient(
+    145deg,
+    rgba(12, 27, 44, 0.92),
+    rgba(4, 11, 21, 0.96)
+  );
+
+  border: 1px solid rgba(0, 180, 230, 0.22);
+  border-radius: 14px;
+
+  box-shadow:
+    inset 0 0 24px rgba(0, 170, 255, 0.025),
+    0 8px 24px rgba(0, 0, 0, 0.3);
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+@media (hover: hover) {
+  .dashboard .dashboard-card:hover {
+    border-color: rgba(0, 217, 255, 0.45);
+
+    box-shadow:
+      0 0 20px rgba(0, 217, 255, 0.07),
+      0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+}
+
+
+/* =========================================
+   INVESTIGATION HEADER
+   ========================================= */
+
+.dashboard .dashboard-header {
+  position: relative;
+  isolation: isolate;
+
+  min-height: 254px;
+
+  overflow: hidden;
+  padding: 24px 12px;
+
+  align-items: center;
+}
+
+.dashboard-header > div {
+  position: relative;
+  z-index: 2;
+  max-width: 65%;
+}
+
+.dashboard .dashboard-header h1 {
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.7px;
+
+  text-shadow:
+    0 2px 12px #030711,
+    0 0 24px rgba(0, 217, 255, 0.12);
+}
+
+.dashboard .dashboard-header p {
+  font-size: 16px;
+  letter-spacing: 0.4px;
+
+  text-shadow:
+    0 2px 8px #030711;
+}
+
+
+/* =========================================
+   ANIMATED HEXAGONAL GRID
+   ========================================= */
+
+.dashboard-header::before {
+  content: '';
+
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  width: 78%;
+  height: 100%;
+
+  background-image:
+    url('./assets/cyber-world-map.svg');
+
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+
+  opacity: 0.8;
+
+  pointer-events: none;
+  z-index: -1;
+
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.15) 15%,
+    black 45%,
+    black 85%,
+    transparent 100%
+  );
+}
+
+
+/* =========================================
+   NEW INVESTIGATION BUTTON
+   ========================================= */
+
+.dashboard .new-scan-btn {
+  position: relative;
+  z-index: 3;
+
+  align-self: flex-end;
+
+  padding: 13px 22px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(0, 217, 255, 0.12),
+    rgba(0, 100, 180, 0.08)
+  );
+
+  border-color: rgba(0, 217, 255, 0.7);
+
+  box-shadow:
+    0 0 15px rgba(0, 217, 255, 0.1),
+    inset 0 0 12px rgba(0, 217, 255, 0.05);
+
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.dashboard .new-scan-btn:hover {
+  background: rgba(0, 217, 255, 0.18);
+
+  box-shadow:
+    0 0 22px rgba(0, 217, 255, 0.25);
+}
+
+
+/* =========================================
+   HOLOGRAPHIC RADAR
+   ========================================= */
+
+.dashboard-header::after {
+  content: '';
+
+  position: absolute;
+
+  right: 30px;
+  bottom: 78px;
+
+  width: 174px;
+  height: 174px;
+
+  border: 1px solid rgba(0, 217, 255, 0.65);
+  border-radius: 50%;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent 49.6%,
+      rgba(0, 217, 255, 0.3) 50%,
+      transparent 50.4%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 49.6%,
+      rgba(0, 217, 255, 0.3) 50%,
+      transparent 50.4%
+    ),
+    repeating-radial-gradient(
+      circle at center,
+      transparent 0px,
+      transparent 20px,
+      rgba(0, 217, 255, 0.28) 21px,
+      transparent 22px
+    ),
+    radial-gradient(
+      circle,
+      rgba(0, 217, 255, 0.09),
+      rgba(3, 10, 20, 0.95)
+    );
+
+  box-shadow:
+    0 0 25px rgba(0, 217, 255, 0.18),
+    inset 0 0 22px rgba(0, 217, 255, 0.1);
+
+  pointer-events: none;
+  z-index: 0;
+}
+
+
+/* ROTATING RADAR BEAM */
+
+.dashboard-header > .new-scan-btn::before {
+  content: '';
+
+  position: absolute;
+
+  width: 174px;
+  height: 174px;
+
+  right: 17px;
+  bottom: calc(100% + 6px);
+
+  border-radius: 50%;
+
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 270deg,
+    rgba(0, 217, 255, 0.04) 290deg,
+    rgba(0, 217, 255, 0.25) 355deg,
+    rgba(0, 217, 255, 0.9) 360deg
+  );
+
+  animation:
+    cyber-radar-spin 5s linear infinite;
+
+  pointer-events: none;
+}
+
+
+/* PULSATING RADAR SIGNALS */
+
+.dashboard-header > .new-scan-btn::after {
+  content: '';
+
+  position: absolute;
+
+  width: 174px;
+  height: 174px;
+
+  right: 17px;
+  bottom: calc(100% + 6px);
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle at 30% 35%,
+      #b5f7ff 0px,
+      #00d9ff 2px,
+      rgba(0, 217, 255, 0.3) 5px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 65% 24%,
+      #b5f7ff 0px,
+      #00d9ff 2px,
+      rgba(0, 217, 255, 0.3) 5px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 70% 68%,
+      #b5f7ff 0px,
+      #00d9ff 2px,
+      rgba(0, 217, 255, 0.3) 5px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 40% 76%,
+      #b5f7ff 0px,
+      #00d9ff 2px,
+      rgba(0, 217, 255, 0.3) 5px,
+      transparent 8px
+    );
+
+  animation:
+    cyber-radar-signals 2.5s ease-in-out infinite;
+
+  pointer-events: none;
+}
+
+@keyframes cyber-radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cyber-radar-signals {
+  0%, 100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+
+/* =========================================
+   SYNTHETIC REPORT NOTIFICATION
+   ========================================= */
+
+.dashboard .demo-notice {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 217, 255, 0.06),
+    rgba(0, 116, 180, 0.12)
+  );
+
+  border-color: rgba(0, 217, 255, 0.25);
+
+  box-shadow:
+    inset 0 0 20px rgba(0, 217, 255, 0.025);
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 1000px) {
+
+  .app:has(.dashboard) .main-content {
+    padding: 28px 24px 40px;
+  }
+
+  .app:has(.dashboard) .navbar-inner {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .dashboard::before,
+  .dashboard::after {
+    inset: -12px -12px;
+  }
+}
+
+@media (max-width: 800px) {
+
+  .dashboard .dashboard-header {
+    min-height: 180px;
+  }
+
+  .dashboard-header > div {
+    max-width: 100%;
+  }
+
+  .dashboard-header::before {
+    width: 100%;
+    opacity: 0.35;
+  }
+
+  .dashboard-header::after,
+  .dashboard-header > .new-scan-btn::before,
+  .dashboard-header > .new-scan-btn::after {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+
+  .app:has(.dashboard) .main-content {
+    padding: 24px 16px 32px;
+  }
+
+  .app:has(.dashboard) .navbar-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .dashboard {
+    gap: 18px;
+  }
+
+  .dashboard::before,
+  .dashboard::after {
+    inset: -8px -6px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .dashboard .dashboard-header {
+    min-height: 160px;
+    padding: 16px 0;
+  }
+
+  .dashboard .dashboard-header h1 {
+    font-size: 27px;
+  }
+
+  .dashboard .dashboard-header p {
+    font-size: 13px;
+  }
+
+  .dashboard-header::before {
+    opacity: 0.2;
+  }
+
+  .app:has(.dashboard) .brand-name {
+    font-size: 22px;
+  }
+}
+
+
+/* =========================================
+   ACCESSIBILITY - REDUCED MOTION
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .dashboard::before,
+  .dashboard-header > .new-scan-btn::before,
+  .dashboard-header > .new-scan-btn::after {
+    animation: none;
+  }
+
+  .dashboard-header::before {
+    background-image: none;
+  }
+
+  .dashboard .dashboard-card,
+  .dashboard .new-scan-btn {
+    transition: none;
+  }
+}

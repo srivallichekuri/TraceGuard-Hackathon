@@ -1,5 +1,8 @@
+import { useId } from 'react'
 
 function RiskGauge({ score, riskLevel }) {
+  const gradientId = useId()
+
   const riskColors = {
     LOW: '#22c55e',
     MODERATE: '#84cc16',
@@ -25,7 +28,6 @@ function RiskGauge({ score, riskLevel }) {
 
   return (
     <section className="dashboard-card risk-card">
-
       <h3>Digital Exposure Score</h3>
 
       <div className="gauge-container">
@@ -38,6 +40,49 @@ function RiskGauge({ score, riskLevel }) {
               : 'Exposure score unavailable'
           }
         >
+          <defs>
+            <linearGradient
+              id={gradientId}
+              x1="0%"
+              y1="100%"
+              x2="100%"
+              y2="0%"
+            >
+              <stop
+                offset="0%"
+                stopColor={color}
+              />
+
+              <stop
+                offset="55%"
+                stopColor={color}
+              />
+
+              <stop
+                offset="100%"
+                stopColor={
+                  riskLevel === 'HIGH'
+                    ? '#fbbf24'
+                    : color
+                }
+              />
+            </linearGradient>
+          </defs>
+
+          {/* Decorative outer ring */}
+
+          <circle
+            cx="100"
+            cy="100"
+            r="94"
+            fill="none"
+            stroke="#234052"
+            strokeWidth="1"
+            strokeDasharray="2 5"
+          />
+
+          {/* Background track */}
+
           <circle
             cx="100"
             cy="100"
@@ -47,19 +92,45 @@ function RiskGauge({ score, riskLevel }) {
             strokeWidth="14"
           />
 
+          {/* Dynamic exposure progress */}
+
           <circle
             cx="100"
             cy="100"
             r={radius}
             fill="none"
-            stroke={color}
+            stroke={`url(#${gradientId})`}
             strokeWidth="14"
             strokeDasharray={circumference}
             strokeDashoffset={offset}
             strokeLinecap="round"
             transform="rotate(-90 100 100)"
             className="gauge-progress"
-          />
+            style={{
+              color,
+              filter: `drop-shadow(0 0 5px ${color}88)`,
+            }}
+            visibility={
+              validScore && score > 0
+                ? 'visible'
+                : 'hidden'
+            }
+          >
+            {validScore && (
+              <animate
+                attributeName="stroke-dashoffset"
+                from={circumference}
+                to={offset}
+                dur="1.5s"
+                fill="freeze"
+                calcMode="spline"
+                keyTimes="0;1"
+                keySplines="0.22 1 0.36 1"
+              />
+            )}
+          </circle>
+
+          {/* Dynamic exposure score */}
 
           <text
             x="100"
@@ -85,14 +156,15 @@ function RiskGauge({ score, riskLevel }) {
         className="risk-level"
         style={{ color }}
       >
-        {riskLevel ? `${riskLevel} RISK` : 'UNAVAILABLE'}
+        {riskLevel
+          ? `${riskLevel} RISK`
+          : 'UNAVAILABLE'}
       </div>
 
       <p className="gauge-description">
-        Exposure indicator, not the probability of
-        being compromised.
+        Exposure indicator, not the probability
+        of being compromised.
       </p>
-
     </section>
   )
 }

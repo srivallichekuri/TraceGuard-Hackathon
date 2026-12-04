@@ -1,0 +1,628 @@
+/* =========================================
+   TRACEGUARD - CYBER REPORT PANELS
+   ========================================= */
+
+/* SECTION HEADINGS */
+
+.dashboard .section-title,
+.dashboard .report-section-heading h3 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #edf6ff;
+}
+
+.dashboard .section-description {
+  color: #91a9bf;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.dashboard .report-section-heading {
+  gap: 12px;
+  color: #22d3ee;
+}
+
+.dashboard .report-section-heading > svg {
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+
+/* =========================================
+   SEVERITY DISTRIBUTION
+   ========================================= */
+
+.dashboard .dashboard-analysis-grid {
+  gap: 22px;
+}
+
+.dashboard .severity-chart-container {
+  height: 270px;
+  padding: 12px 0;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(0, 217, 255, 0.025),
+    transparent
+  );
+}
+
+.dashboard .recharts-bar-rectangle {
+  filter: drop-shadow(
+    0 0 5px rgba(0, 217, 255, 0.12)
+  );
+
+  transition: filter 0.3s ease;
+}
+
+.dashboard .recharts-bar-rectangle:hover {
+  filter: brightness(1.2);
+}
+
+.dashboard .severity-legend {
+  gap: 12px;
+}
+
+.dashboard .severity-legend-item {
+  background: linear-gradient(
+    135deg,
+    #0c1c2c,
+    #07111d
+  );
+
+  border: 1px solid #19364a;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.dashboard .severity-dot {
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.15);
+}
+
+.dashboard .severity-legend-item strong {
+  font-size: 21px;
+}
+
+
+/* =========================================
+   PLATFORM SCAN STATUS
+   ========================================= */
+
+.dashboard .platform-list {
+  gap: 14px;
+}
+
+.dashboard .platform-card {
+  position: relative;
+  overflow: hidden;
+
+  background: linear-gradient(
+    110deg,
+    rgba(0, 217, 255, 0.045),
+    #07111d 65%
+  );
+
+  border: 1px solid rgba(0, 217, 255, 0.15);
+  border-radius: 12px;
+  padding: 19px;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.dashboard .platform-card:hover {
+  border-color: rgba(0, 217, 255, 0.4);
+  box-shadow: 0 0 18px rgba(0, 217, 255, 0.06);
+}
+
+.dashboard .platform-icon {
+  width: 44px;
+  height: 44px;
+
+  background: rgba(0, 217, 255, 0.08);
+  border: 1px solid rgba(0, 217, 255, 0.2);
+  border-radius: 10px;
+
+  color: #22d3ee;
+
+  box-shadow:
+    inset 0 0 12px rgba(0, 217, 255, 0.04),
+    0 0 12px rgba(0, 217, 255, 0.05);
+}
+
+.dashboard .platform-identity h4 {
+  font-size: 17px;
+  letter-spacing: 0.2px;
+}
+
+.dashboard .platform-status-label {
+  padding: 7px 11px;
+
+  border: 1px solid currentColor;
+  border-radius: 7px;
+
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 12px;
+}
+
+.dashboard .platform-status-label svg {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.dashboard .platform-url {
+  color: #819bb3;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   FINDINGS FILTERS
+   ========================================= */
+
+.dashboard .findings-filters {
+  gap: 10px;
+}
+
+.dashboard .filter-btn {
+  background: #081421;
+  border: 1px solid #1c3549;
+  border-radius: 8px;
+
+  padding: 10px 15px;
+
+  font-size: 12px;
+  letter-spacing: 0.5px;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.dashboard .filter-btn:hover {
+  border-color: #22d3ee;
+}
+
+.dashboard .filter-btn.active {
+  background: rgba(0, 217, 255, 0.12);
+  border-color: #00d9ff;
+  color: #67e8f9;
+
+  box-shadow:
+    0 0 15px rgba(0, 217, 255, 0.12),
+    inset 0 0 10px rgba(0, 217, 255, 0.05);
+}
+
+.dashboard .findings-count {
+  color: #819bb3;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+
+/* =========================================
+   EXPOSURE FINDINGS
+   ========================================= */
+
+.dashboard .findings-list {
+  gap: 18px;
+}
+
+.dashboard .finding-card {
+  background: linear-gradient(
+    120deg,
+    #0c1b2b,
+    #07111d 70%
+  );
+
+  border: 1px solid #1c3549;
+  border-left-width: 4px;
+  border-radius: 12px;
+
+  padding: 22px;
+
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.dashboard .finding-card:hover {
+  background: linear-gradient(
+    120deg,
+    #102438,
+    #081522 70%
+  );
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.dashboard .finding-title h4 {
+  font-size: 17px;
+  color: #edf6ff;
+}
+
+.dashboard .finding-title > svg {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+.dashboard .severity-badge {
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 6px;
+  padding: 6px 12px;
+  letter-spacing: 0.8px;
+  font-size: 11px;
+}
+
+.dashboard .finding-metadata {
+  gap: 12px;
+}
+
+.dashboard .finding-metadata > span {
+  background: #07111d;
+  border: 1px solid #19364a;
+  border-radius: 6px;
+
+  padding: 6px 10px;
+  color: #91a9bf;
+}
+
+.dashboard .finding-description {
+  color: #b7c8d9;
+  line-height: 1.8;
+}
+
+.dashboard .finding-recommendation {
+  background: linear-gradient(
+    110deg,
+    rgba(34, 197, 94, 0.065),
+    rgba(34, 197, 94, 0.015)
+  );
+
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  border-radius: 9px;
+
+  padding: 15px;
+}
+
+.dashboard .recommendation-heading {
+  color: #4ade80;
+  letter-spacing: 0.3px;
+}
+
+.dashboard .recommendation-heading svg {
+  filter: drop-shadow(0 0 5px #22c55555);
+}
+
+
+/* =========================================
+   REPORT ITEM CARDS
+   ========================================= */
+
+.dashboard .report-item-list {
+  gap: 18px;
+}
+
+.dashboard .report-item-card {
+  position: relative;
+
+  background: linear-gradient(
+    135deg,
+    #0c1b2b,
+    #07111d
+  );
+
+  border: 1px solid #1b3549;
+  border-radius: 12px;
+
+  padding: 22px;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.dashboard .report-item-card:hover {
+  border-color: rgba(0, 217, 255, 0.35);
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.04);
+}
+
+.dashboard .report-item-card h4 {
+  color: #edf6ff;
+  font-size: 17px;
+}
+
+.dashboard .report-item-description {
+  color: #b7c8d9;
+  line-height: 1.8;
+}
+
+
+/* =========================================
+   CROSS-PLATFORM CORRELATIONS
+   ========================================= */
+
+.dashboard .correlation-platforms {
+  padding: 22px 15px;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 217, 255, 0.07),
+      transparent 70%
+    ),
+    #050e19;
+
+  border: 1px solid rgba(0, 217, 255, 0.1);
+  border-radius: 10px;
+}
+
+.dashboard .correlation-node {
+  min-width: 90px;
+  padding: 15px;
+
+  background: linear-gradient(
+    145deg,
+    #0c293b,
+    #081421
+  );
+
+  border: 1px solid rgba(0, 217, 255, 0.45);
+  border-radius: 12px;
+
+  color: #67e8f9;
+
+  box-shadow:
+    0 0 18px rgba(0, 217, 255, 0.08),
+    inset 0 0 12px rgba(0, 217, 255, 0.04);
+}
+
+.dashboard .correlation-node svg {
+  filter: drop-shadow(0 0 6px #00d9ff66);
+}
+
+.dashboard .correlation-arrow {
+  color: #00d9ff;
+  animation: cyber-connection-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes cyber-connection-pulse {
+  0%, 100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.dashboard .correlation-confidence {
+  background: rgba(0, 217, 255, 0.06);
+  border: 1px solid rgba(0, 217, 255, 0.2);
+  border-radius: 7px;
+  color: #67e8f9;
+  padding: 8px 12px;
+}
+
+
+/* =========================================
+   POTENTIAL ATTACK SCENARIOS
+   ========================================= */
+
+.dashboard .scenario-heading {
+  color: #fb923c;
+}
+
+.dashboard .scenario-grid {
+  gap: 18px;
+}
+
+.dashboard .scenario-card {
+  background:
+    radial-gradient(
+      ellipse at top right,
+      rgba(249, 115, 22, 0.065),
+      transparent 65%
+    ),
+    linear-gradient(
+      135deg,
+      #101b29,
+      #07111d
+    );
+
+  border: 1px solid rgba(249, 115, 22, 0.2);
+}
+
+.dashboard .scenario-card:hover {
+  border-color: rgba(249, 115, 22, 0.45);
+}
+
+.dashboard .scenario-number {
+  color: #fb923c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+
+  text-shadow: 0 0 10px rgba(249, 115, 22, 0.3);
+}
+
+.dashboard .scenario-mitigation {
+  background: rgba(34, 197, 94, 0.045);
+  border: 1px solid rgba(34, 197, 94, 0.18);
+  border-radius: 9px;
+  padding: 15px;
+}
+
+.dashboard .scenario-mitigation li {
+  color: #b7c8d9;
+  line-height: 1.7;
+}
+
+
+/* =========================================
+   SECURITY RECOMMENDATIONS
+   ========================================= */
+
+.dashboard .security-heading {
+  color: #4ade80;
+}
+
+.dashboard .security-recommendation-list {
+  gap: 12px;
+}
+
+.dashboard .security-recommendation-card {
+  background: linear-gradient(
+    110deg,
+    rgba(34, 197, 94, 0.065),
+    #07111d 65%
+  );
+
+  border: 1px solid rgba(34, 197, 94, 0.17);
+  border-radius: 10px;
+
+  padding: 17px;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.dashboard .security-recommendation-card:hover {
+  border-color: rgba(34, 197, 94, 0.4);
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.06);
+}
+
+.dashboard .recommendation-number {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  border-radius: 9px;
+
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.08);
+}
+
+.dashboard .security-recommendation-card p {
+  color: #c4d5e4;
+  line-height: 1.7;
+}
+
+
+/* =========================================
+   PARTIAL INVESTIGATION NOTICE
+   ========================================= */
+
+.dashboard .partial-scan-notice {
+  background: linear-gradient(
+    90deg,
+    rgba(245, 158, 11, 0.08),
+    rgba(245, 158, 11, 0.025)
+  );
+
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+.dashboard .partial-scan-notice > svg {
+  filter: drop-shadow(0 0 6px #f59e0b55);
+}
+
+
+/* =========================================
+   EMPTY STATES
+   ========================================= */
+
+.dashboard .empty-state {
+  background: linear-gradient(
+    145deg,
+    #081522,
+    #050d17
+  );
+
+  border: 1px dashed #254359;
+  border-radius: 12px;
+
+  color: #91a9bf;
+  padding: 35px 18px;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 800px) {
+  .dashboard .section-title,
+  .dashboard .report-section-heading h3 {
+    font-size: 19px;
+  }
+
+  .dashboard .severity-chart-container {
+    height: 240px;
+  }
+
+  .dashboard .finding-card,
+  .dashboard .report-item-card {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard .section-title,
+  .dashboard .report-section-heading h3 {
+    font-size: 17px;
+  }
+
+  .dashboard .severity-chart-container {
+    height: 220px;
+  }
+
+  .dashboard .finding-card,
+  .dashboard .report-item-card {
+    padding: 14px;
+  }
+
+  .dashboard .platform-card {
+    padding: 14px;
+  }
+
+  .dashboard .correlation-node {
+    min-width: 65px;
+    padding: 10px;
+  }
+
+  .dashboard .correlation-platforms {
+    padding: 14px 8px;
+  }
+
+  .dashboard .filter-btn {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .dashboard .finding-metadata {
+    gap: 7px;
+  }
+}
+
+
+/* =========================================
+   REDUCED MOTION
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard .correlation-arrow {
+    animation: none;
+  }
+
+  .dashboard .platform-card,
+  .dashboard .filter-btn,
+  .dashboard .finding-card,
+  .dashboard .report-item-card,
+  .dashboard .security-recommendation-card,
+  .dashboard .recharts-bar-rectangle {
+    transition: none;
+  }
+}

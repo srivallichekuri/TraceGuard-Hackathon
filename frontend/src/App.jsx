@@ -23,6 +23,8 @@ import {
 } from './services/api'
 
 import './App.css'
+import './CyberDashboard.css'
+import './CyberReport.css'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 

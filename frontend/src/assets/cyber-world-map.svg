@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="900"
+     height="320"
+     viewBox="0 0 900 320">
+
+  <defs>
+    <pattern id="hex-grid"
+             width="60"
+             height="103.92"
+             patternUnits="userSpaceOnUse">
+
+      <path d="M0 17.32 L30 0 L60 17.32
+               V51.96 L30 69.28 L0 51.96 Z
+               M30 69.28 V103.92
+               M0 86.60 L30 103.92 L60 86.60
+               M0 51.96 V86.60
+               M60 51.96 V86.60"
+            fill="none"
+            stroke="#00b9e8"
+            stroke-width="0.8"
+            stroke-opacity="0.35"/>
+    </pattern>
+
+    <linearGradient id="energy-wave">
+      <stop offset="0%" stop-color="#00d9ff"
+            stop-opacity="0"/>
+      <stop offset="50%" stop-color="#00d9ff"
+            stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#00d9ff"
+            stop-opacity="0"/>
+    </linearGradient>
+
+    <mask id="grid-mask" mask-type="alpha">
+      <rect width="900" height="320"
+            fill="url(#hex-grid)"/>
+    </mask>
+
+    <filter id="cell-glow"
+            x="-50%" y="-50%"
+            width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2"
+                      result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <path id="hex-cell"
+          d="M30 0 L60 17.32
+             L60 51.96 L30 69.28
+             L0 51.96 L0 17.32 Z"/>
+  </defs>
+
+  <rect width="900" height="320"
+        fill="url(#hex-grid)"/>
+
+  <g mask="url(#grid-mask)">
+    <rect x="-400" y="0"
+          width="400" height="320"
+          fill="url(#energy-wave)">
+      <animate attributeName="x"
+               from="-400"
+               to="900"
+               dur="7s"
+               repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <g fill="#00d9ff"
+     fill-opacity="0.1"
+     stroke="#00d9ff"
+     stroke-width="1.5"
+     filter="url(#cell-glow)">
+
+    <use href="#hex-cell" x="180" y="0">
+      <animate attributeName="opacity"
+               values="0.05;0.9;0.05"
+               dur="4s"
+               repeatCount="indefinite"/>
+    </use>
+
+    <use href="#hex-cell" x="330" y="51.96">
+      <animate attributeName="opacity"
+               values="0.05;0.8;0.05"
+               begin="1s"
+               dur="5s"
+               repeatCount="indefinite"/>
+    </use>
+
+    <use href="#hex-cell" x="480" y="103.92">
+      <animate attributeName="opacity"
+               values="0.05;1;0.05"
+               begin="2s"
+               dur="4s"
+               repeatCount="indefinite"/>
+    </use>
+
+    <use href="#hex-cell" x="630" y="155.88">
+      <animate attributeName="opacity"
+               values="0.05;0.8;0.05"
+               begin="3s"
+               dur="5s"
+               repeatCount="indefinite"/>
+    </use>
+
+    <use href="#hex-cell" x="720" y="0">
+      <animate attributeName="opacity"
+               values="0.05;0.9;0.05"
+               begin="1.5s"
+               dur="4s"
+               repeatCount="indefinite"/>
+    </use>
+
+    <use href="#hex-cell" x="360" y="207.84">
+      <animate attributeName="opacity"
+               values="0.05;0.7;0.05"
+               begin="2.5s"
+               dur="6s"
+               repeatCount="indefinite"/>
+    </use>
+
+  </g>
+</svg>
