@@ -76,3 +76,30 @@ assert local_ip_result["status"] == "error"
 assert "Private or non-public IP addresses are not allowed" in local_ip_result["errors"]
 
 print("Local IP blocking test passed.")
+# Test 5: Block hostnames that resolve to private IP addresses
+# Test 5: Block hostnames that resolve to private IP addresses
+import socket
+from unittest.mock import patch
+
+from collectors.url_validator import validate_profile_url
+
+private_dns_result = [
+    (
+        socket.AF_INET,
+        socket.SOCK_STREAM,
+        6,
+        "",
+        ("10.0.0.5", 80),
+    )
+]
+
+with patch(
+    "collectors.url_validator.socket.getaddrinfo",
+    return_value=private_dns_result,
+):
+    validation = validate_profile_url("http://private.test")
+
+assert validation["valid"] is False
+assert "Could not safely resolve hostname" in validation["error"]
+
+print("Private IP hostname blocking test passed.")
