@@ -18,6 +18,11 @@ SUPPORTED_HOSTS = {
 }
 
 
+X_RESERVED = {"home", "i", "search", "explore", "settings", "intent", "share", "login", "hashtag", "messages", "notifications"}
+INSTAGRAM_RESERVED = {"p", "reel", "reels", "explore", "stories", "accounts", "direct", "tv"}
+GITHUB_RESERVED = {"orgs", "topics", "settings", "features", "marketplace", "sponsors", "login", "explore", "about", "pricing"}
+
+
 def validate_profile_url(profile_url):
     if not isinstance(profile_url, str) or not profile_url.strip():
         return {
@@ -109,7 +114,7 @@ def validate_profile_url(profile_url):
     path_parts = [part for part in parsed.path.split("/") if part]
 
     if platform == "github":
-        identifier = path_parts[0] if path_parts else None
+        identifier = path_parts[0] if path_parts and path_parts[0].lower() not in GITHUB_RESERVED else None
         if identifier and not re.fullmatch(r"[A-Za-z0-9-]{1,39}", identifier):
             return {
                 "valid": False,
@@ -120,13 +125,17 @@ def validate_profile_url(profile_url):
         identifier = path_parts[1] if len(path_parts) >= 2 and path_parts[0] == "in" else None
 
     elif platform == "instagram":
-        identifier = path_parts[0] if path_parts else None
+        identifier = path_parts[0] if path_parts and path_parts[0].lower() not in INSTAGRAM_RESERVED else None
 
     elif platform == "reddit":
-        identifier = path_parts[1] if len(path_parts) >= 2 and path_parts[0] == "user" else None
+        identifier = path_parts[1] if len(path_parts) >= 2 and path_parts[0] in ("user", "u") else None
+        if identifier and not re.fullmatch(r"[A-Za-z0-9_-]{3,20}", identifier):
+            return {"valid": False, "error": "Invalid Reddit username format"}
 
     elif platform == "x":
-        identifier = path_parts[0] if path_parts else None
+        identifier = path_parts[0].lstrip("@") if path_parts else None
+        if identifier and (identifier.lower() in X_RESERVED or not re.fullmatch(r"[A-Za-z0-9_]{1,15}", identifier)):
+            identifier = None
 
     else:
         identifier = None

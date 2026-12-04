@@ -1,10 +1,20 @@
-from flask import Flask, jsonify, request
+import os
 
-from backend.collectors.url_validator import validate_profile_url
-from backend.collectors.collector_manager import collect_profile
+from flask import Flask, jsonify, request, send_from_directory
+
+from backend.collectors.collector_manager import collect_profiles, MAX_PROFILES
+from backend.analysis import analyze
+from backend.ai_report import generate_ai_report
+from backend.demo_data import DEMO_RESULTS
 
 
 app = Flask(__name__)
+FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
+
+
+@app.get("/")
+def index():
+    return send_from_directory(FRONTEND, "index.html")
 
 
 @app.get("/api/health")
@@ -25,51 +35,49 @@ def scan():
             "error": "Request body must be valid JSON"
         }), 400
 
-    profile_urls = body.get("profile_urls")
+    if body.get("demo"):
+        results, duplicates = DEMO_RESULTS, 0
+    else:
+        profile_urls = body.get("profile_urls")
 
-    if not isinstance(profile_urls, list) or not profile_urls:
-        return jsonify({
-            "success": False,
-            "error": "profile_urls must be a non-empty array"
-        }), 400
+        if not isinstance(profile_urls, list) or not profile_urls:
+            return jsonify({
+                "success": False,
+                "error": "profile_urls must be a non-empty array"
+            }), 400
 
-    results = []
+        if len(profile_urls) > MAX_PROFILES:
+            return jsonify({
+                "success": False,
+                "error": f"At most {MAX_PROFILES} profile URLs per investigation"
+            }), 400
 
-    for profile_url in profile_urls:
-        validation = validate_profile_url(profile_url)
+        results, duplicates = collect_profiles(profile_urls)
 
-        if not validation["valid"]:
-            results.append({
-                "platform": "unknown",
-                "profile_url": profile_url,
-                "status": "error",
-                "data": {},
-                "errors": [validation["error"]]
-            })
-            continue
+    successful_scans = sum(result["status"] == "success" for result in results)
+    by_status = {}
+    for result in results:
+        by_status[result["status"]] = by_status.get(result["status"], 0) + 1
 
-        results.append(collect_profile(validation))
-
-    successful_scans = sum(
-        result["status"] == "success"
-        for result in results
-    )
-
-    return jsonify({
+    report = {
         "success": True,
+        "demo": bool(body.get("demo")),
         "scan_summary": {
-            "total_profiles": len(profile_urls),
+            "total_profiles": len(results),
             "successful_scans": successful_scans,
-            "failed_scans": len(results) - successful_scans
+            "failed_scans": len(results) - successful_scans,
+            "duplicates_skipped": duplicates,
+            "by_status": by_status,
+            "platforms": [{"platform": r["platform"], "profile_url": r["profile_url"],
+                           "status": r["status"], "errors": r["errors"]} for r in results]
         },
         "profile_results": results,
-        "exposure_score": None,
-        "risk_level": "pending_analysis",
-        "findings": [],
-        "correlations": [],
-        "attack_scenarios": [],
-        "recommendations": []
-    }), 200
+        **analyze(results)
+    }
+    if body.get("ai", True):
+        report["ai_report"] = generate_ai_report(report)
+
+    return jsonify(report), 200
 
 
 if __name__ == "__main__":
