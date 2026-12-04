@@ -1,6 +1,5 @@
 import re
 
-
 PATTERNS = {
     "email": {
         "regex": r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b",
@@ -24,8 +23,6 @@ PATTERNS = {
 
 
 def redact(value, pattern_type):
-    """Redact sensitive values before returning findings."""
-
     if pattern_type == "email":
         name, _, domain = value.partition("@")
         return f"{name[:2]}****@{domain}"
@@ -41,27 +38,9 @@ def redact(value, pattern_type):
 
 
 def analyze_exposures(profile_results):
-    """
-    Analyze collected public profile data.
-
-    Expected input:
-    [
-        {
-            "platform": "github",
-            "data": {
-                "bio": "...",
-                "email": "...",
-                "description": "..."
-            }
-        }
-    ]
-    """
-
-    findings = []
-    seen = set()
+    findings = {}
 
     for profile in profile_results:
-
         platform = profile.get("platform", "unknown")
         data = profile.get("data", {})
 
@@ -76,28 +55,34 @@ def analyze_exposures(profile_results):
 
         for pattern_type, config in PATTERNS.items():
 
-            matches = re.findall(config["regex"], searchable_text)
+            matches = re.findall(
+                config["regex"],
+                searchable_text,
+                flags=re.IGNORECASE
+            )
 
             for match in matches:
 
-                unique_key = (pattern_type, match.lower())
+                # Normalize only for comparison.
+                unique_key = (pattern_type, match.casefold())
 
-                if unique_key in seen:
-                    continue
+                if unique_key not in findings:
+                    findings[unique_key] = {
+                        "title": config["title"],
+                        "category": config["category"],
+                        "severity": config["severity"],
+                        "platform": platform,
+                        "platforms": [],
+                        "description": (
+                            "A potentially exposed item was detected "
+                            "in publicly available profile information."
+                        ),
+                        "evidence": redact(match, pattern_type),
+                        "confidence": 0.95
+                    }
 
-                seen.add(unique_key)
+                # Preserve every platform where the exposure appears.
+                if platform not in findings[unique_key]["platforms"]:
+                    findings[unique_key]["platforms"].append(platform)
 
-                findings.append({
-                    "title": config["title"],
-                    "category": config["category"],
-                    "severity": config["severity"],
-                    "platform": platform,
-                    "description": (
-                        "A potentially exposed item was detected "
-                        "in publicly available profile information."
-                    ),
-                    "evidence": redact(match, pattern_type),
-                    "confidence": 0.95
-                })
-
-    return findings
+    return list(findings.values())
