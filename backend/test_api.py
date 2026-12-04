@@ -61,3 +61,18 @@ bad_url_response = requests.post(
 
 print("\nInvalid URL status:", bad_url_response.status_code)
 print("Invalid URL response:", bad_url_response.json())
+# Test that local/private IP addresses are blocked
+local_ip_response = requests.post(
+    f"{BASE_URL}/api/scan",
+    json={"profile_urls": ["http://127.0.0.1"]},
+    timeout=10
+)
+
+assert local_ip_response.status_code == 200
+
+local_ip_result = local_ip_response.json()["profile_results"][0]
+
+assert local_ip_result["status"] == "error"
+assert "Private or non-public IP addresses are not allowed" in local_ip_result["errors"]
+
+print("Local IP blocking test passed.")
