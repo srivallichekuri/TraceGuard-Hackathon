@@ -1,4 +1,8 @@
+import os
+
 import requests
+
+from backend.collectors.github_repo_scanner import scan_repositories
 
 API_BASE = "https://api.github.com"
 
@@ -8,6 +12,8 @@ def collect_github_profile(username, profile_url):
         "Accept": "application/vnd.github+json",
         "User-Agent": "TraceGuard"
     }
+    if os.getenv("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.getenv('GITHUB_TOKEN')}"
 
     try:
         profile_response = requests.get(
@@ -57,11 +63,22 @@ def collect_github_profile(username, profile_url):
                     "language": repo.get("language"),
                     "stars": repo.get("stargazers_count"),
                     "url": repo.get("html_url"),
-                    "visibility": repo.get("visibility")
+                    "visibility": repo.get("visibility"),
+                    "fork": repo.get("fork"),
+                    "archived": repo.get("archived"),
+                    "default_branch": repo.get("default_branch"),
+                    "size": repo.get("size")
                 }
                 for repo in repos
             ]
         }
+
+        if os.getenv("TRACEGUARD_REPO_SCAN", "1") != "0":
+            try:
+                data["repo_security"] = scan_repositories(username, data["repositories"], headers)
+            except Exception as error:  # a scan problem must never fail the profile collection
+                data["repo_security"] = {"scanned_repos": [], "sensitive_files": [], "secret_hits": [],
+                                         "notes": [f"Repository scan failed: {error}"]}
 
         return {"status": "success", "data": data, "errors": []}
 
